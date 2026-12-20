@@ -1,0 +1,18 @@
+# made by the kits while they work
+build/
+out/
+stills/
+voice/
+__pycache__/
+*.pyc
+*.mp4
+*.mov
+*.wav
+*.srt
+*.blend
+*.blend1
+stills.png
+sheet*.png
+still.png
+*.log
+.DS_Store

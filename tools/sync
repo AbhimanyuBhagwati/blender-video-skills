@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Copies the shared files into every skill, so that each skill works when it is installed on its own.
+
+    tools/sync            copy them (edit the files in common/ and in the app-tour kit, never the copies)
+    tools/sync --check    only report copies that differ; exits with 1 if any does
+"""
+import filecmp
+import pathlib
+import shutil
+import sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+KITS = ['skills/%s/assets/kit' % s for s in ('blender-app-tour', 'blender-product-film', 'blender-lesson-video')]
+REFS = ['skills/%s/references' % s for s in ('blender-app-tour', 'blender-product-film', 'blender-lesson-video')]
+SHARED = {
+    'common/filmtools.py': KITS,
+    'common/synth.py': KITS,
+    'common/voice.py': KITS,
+    'skills/blender-app-tour/assets/kit/kit.py': KITS[1:2],      # the tour's drawing kit draws the product's screens
+    'skills/blender-app-tour/assets/kit/parts.py': KITS[1:2],
+    'common/references/voice.md': REFS,
+    'common/references/blender-notes.md': REFS,
+}
+
+check, differ = '--check' in sys.argv, []
+for src, places in SHARED.items():
+    for place in places:
+        dest = ROOT / place / pathlib.Path(src).name
+        if dest.exists() and filecmp.cmp(ROOT / src, dest, shallow=False):
+            continue
+        differ.append(str(dest.relative_to(ROOT)))
+        if not check:
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / src, dest)
+print('%s: %s' % ('differ' if check else 'copied', ', '.join(differ)) if differ else 'all copies are the same as their source')
+sys.exit(1 if check and differ else 0)
